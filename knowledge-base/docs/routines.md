@@ -36,6 +36,7 @@ Work that must run while your laptop is closed needs a cloud scheduler.
 | `session-sweeper` | Turns finished agent sessions into session notes | every 2 hours |
 | `learner` | Turns session notes into memory and carries out approved `Improve:` tasks | weekday evenings |
 | `curator` | Keeps memory small and true, and turns failed runs into `Improve:` tasks | daily |
+| `cleanup` | Proposes archiving old tasks and deleting old session copies and stale queue items, then does it once the owner approves | monthly |
 | `orchestrator` | The one you talk to: status, "work the approved tasks", "why did an agent do that" | on demand |
 
 Start with `setup`, `meeting-notes` and `daily-brief`. Add the others when those feel normal.

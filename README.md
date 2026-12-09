@@ -19,7 +19,7 @@ Both work with Claude Code, Codex, Cursor, Claude Cowork and ChatGPT. Nothing he
 | [`decision-queue/`](decision-queue/) | The decision queue app: a local server, the `dq` command for agents, and the page you answer in. |
 | [`skills/`](skills/) | Three skills for Claude Code, Claude Cowork and other tools that load skills: knowledge base, decision queue, plain writing. |
 | [`chatgpt/`](chatgpt/) | Project instructions for using the knowledge base from ChatGPT. |
-| [`docs/`](docs/) | Setup for each tool and a walkthrough of the knowledge base. |
+| [`docs/`](docs/) | Setup for each tool, a walkthrough of the knowledge base, and the agent runbook for installing, updating, cleaning up and uninstalling. |
 
 ## Start in five minutes
 
@@ -34,6 +34,8 @@ Then open your agent in `~/knowledge-base` and say: "Read AGENTS.md, then run ro
 Setup asks about your role, projects, people and meetings, one question at a time, and writes your first notes. Then paste a meeting transcript and watch it become a meeting note and proposed tasks.
 
 Using something other than a coding agent? [`docs/setup-by-tool.md`](docs/setup-by-tool.md) has the steps for each tool.
+
+Want your agent to do all of it? Say: "Read docs/install-and-maintain.md and install this for me." The same file covers updates, the monthly cleanup and uninstalling.
 
 ## Walkthroughs
 

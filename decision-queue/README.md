@@ -23,6 +23,8 @@ open http://localhost:4747        # on Linux: xdg-open http://localhost:4747
 
 `./install.sh` installs packages, builds the page and links `dq` into `~/.local/bin`. Add `--service` to keep the server running at login (launchd on macOS, a systemd user service on Linux).
 
+`./uninstall.sh` reverses it: it stops the server, removes the `dq` link and the Mac app, and keeps your data folder. Add `--purge` to delete the data folder too. If you pinned your key, it prints the `sudo` command that removes it.
+
 Windows (PowerShell), from the root of your clone:
 
 ```
