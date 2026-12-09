@@ -16,7 +16,7 @@ Every piece of prose an agent writes for a person (notes, briefs, task bodies, e
 
 ## Folders
 
-- `tasks/` one note per task, `YYYY-MM-DD-short-slug.md`. Tasks live nowhere else.
+- `tasks/` one note per task, `YYYY-MM-DD-short-slug.md`. Tasks live nowhere else. `tasks/archive/` holds old finished tasks that the cleanup routine moved there.
 - `projects/` one note per project, with links to its repo, docs and open tasks. `projects/working-agreements.md` says what each person expects from the owner.
 - `meetings/` one note per meeting, `YYYY-MM-DD-slug.md`. It links its series, the people, the project and the tasks it created.
 - `people/` one note per person. `people/_directory.md` maps every email address to a note; look people up there first.
@@ -48,7 +48,7 @@ Templates for each kind of note are the `_template.md` files in each folder. Lin
 - Only the owner moves a task to `rejected`.
 - Agents move a task to `done` only with the closing comment in `docs/tasks.md`.
 - Never edit a line you did not write. Add a new log line instead.
-- Never delete a note. Rejected tasks stay, with `status: rejected`.
+- Never delete a note. Rejected tasks stay, with `status: rejected`. The one exception is `routines/cleanup.md`: it archives old tasks and deletes raw session copies and leftover example notes, and only from a cleanup task the owner approved.
 - If this folder is a git repo, only the owner or the backup job commits and pushes.
 
 ## The gate

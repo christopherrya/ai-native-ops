@@ -1,6 +1,6 @@
 # Setup by tool
 
-Pick the tool you use. Each section takes about five minutes. Start by copying the scaffold somewhere of your own:
+Pick the tool you use. Each section takes about five minutes. If your agent can run shell commands, it can do all of this for you from [`install-and-maintain.md`](install-and-maintain.md), which also covers updates, cleanup and uninstalling. Start by copying the scaffold somewhere of your own:
 
 ```
 git clone https://github.com/christopherrya/ai-native-ops.git
