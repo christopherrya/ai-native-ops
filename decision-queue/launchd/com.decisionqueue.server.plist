@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Template for a macOS launchd user agent that keeps the queue server running.
+  ./install.sh --service fills in the placeholders and loads it. By hand:
+    __NODE__     full path to node (run: command -v node)
+    __REPO__     full path to this decision-queue folder
+    __HOME__     your home folder
+    __DQ_HOME__  the data folder (default: __HOME__/.decision-queue)
+    __PORT__     the port (default: 4747)
+  Then save it as ~/Library/LaunchAgents/com.decisionqueue.server.plist and run:
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.decisionqueue.server.plist
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.decisionqueue.server</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__NODE__</string>
+    <string>__REPO__/server.js</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>__REPO__</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key>
+    <string>__HOME__</string>
+    <key>DQ_HOME</key>
+    <string>__DQ_HOME__</string>
+    <key>DQ_PORT</key>
+    <string>__PORT__</string>
+    <key>PATH</key>
+    <string>__HOME__/.local/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/decision-queue.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/decision-queue.log</string>
+</dict>
+</plist>

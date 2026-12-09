@@ -1,0 +1,22 @@
+# Template for a systemd user service that keeps the queue server running.
+# ./install.sh --service fills in the placeholders and starts it. By hand:
+#   __NODE__     full path to node (run: command -v node)
+#   __REPO__     full path to this decision-queue folder
+#   __DQ_HOME__  the data folder (default: %h/.decision-queue)
+#   __PORT__     the port (default: 4747)
+# Save it as ~/.config/systemd/user/decision-queue.service, then run:
+#   systemctl --user daemon-reload && systemctl --user enable --now decision-queue
+[Unit]
+Description=Decision queue server
+After=network.target
+
+[Service]
+ExecStart=__NODE__ __REPO__/server.js
+WorkingDirectory=__REPO__
+Environment=DQ_HOME=__DQ_HOME__
+Environment=DQ_PORT=__PORT__
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

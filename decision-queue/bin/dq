@@ -1,0 +1,218 @@
+#!/usr/bin/env node
+'use strict';
+// dq: ask a human a question through the decision queue and read their signed answer.
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const store = require('../lib/store');
+const sign = require('../lib/sign');
+const policy = require('../lib/policy');
+
+const HELP = `dq, the decision queue
+
+Workers
+  dq ask --area A --title T --question Q --option "..." --option "..." [--recommend N]
+         [--risk read-only|reversible|outward] [--urgency now|today|week|whenever] [--due DATE]
+         [--evidence "short text"] [--file PATH]... [--url URL]... [--image PATH]...
+         [--text "draft or exact text the human can edit"] [--key stable-name] [--expires DATE]
+         [--worker NAME] [--job ID]          who is asking (else $DQ_WORKER, $DQ_JOB)
+         [--goal goal-id] [--objective N]    which progress bar this blocks (else matched by area)
+         outward only: --kind ${Object.keys(policy.DEFAULT_POLICY.outward).filter((k) => policy.DEFAULT_POLICY.outward[k] !== 'never').join('|')}
+                       --text --target --cost --undo, and --link for drafts
+         or: dq ask --json item.json
+         Prints the item id.
+  dq wait <id> [--timeout SECONDS] [--json]   Wait for the answer, then print it.
+  dq get <id> [--json]                         Print the answer state now.
+  dq done <id>                                 Mark an outward approval as used.
+  dq withdraw <id> [--reason "..."]            Take an open item back.
+
+Orchestrator
+  dq list [--all] [--json]                     Open items, ranked.
+  dq rank <id> --urgency now|today|week|whenever [--note "..."]
+  dq merge <keep-id> <duplicate-id>...
+  dq blocked                                   Blocked Claude Code background jobs with no open item.
+  dq stats                                     Answers and corrections per week.
+  dq progress [--json]                         Print the progress bars and what blocks them.
+  dq progress set <file|->                     Check and save progress JSON.
+
+The human
+  dq serve                                     Start the page at http://localhost:${process.env.DQ_PORT || 4747}
+  dq trust                                     Show the enrolled key and the pin command.
+  dq where                                     Print the data folder and the pinned folder.
+
+Answer states (exit code): VERIFIED (0), OPEN (2), UNVERIFIED (3), EXPIRED, USED,
+WITHDRAWN, NOT-APPROVABLE, MISSING (4). Act only on VERIFIED.
+Areas are free text (default ${policy.DEFAULT_AREA}). progress.json maps areas to bars.
+Data folder: ${store.home()} (set DQ_HOME to change it).`;
+
+function parse(argv, cmd) {
+  const flags = {}, rest = [];
+  const multi = new Set(['option', 'file', 'url', 'image']);
+  const bool = new Set(cmd === 'ask' ? ['all'] : ['json', 'all']);
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (!a.startsWith('--')) { rest.push(a); continue; }
+    const name = a.slice(2);
+    if (bool.has(name)) { flags[name] = true; continue; }
+    const val = argv[++i];
+    if (val === undefined) throw new Error('--' + name + ' needs a value');
+    if (multi.has(name)) (flags[name] = flags[name] || []).push(val); else flags[name] = val;
+  }
+  return { flags, rest };
+}
+
+// Who is asking: flags first, then DQ_WORKER and DQ_JOB. Claude Code
+// background jobs also set CLAUDE_JOB_DIR; its state file holds the job name.
+function whoAmI(flags) {
+  const job = flags.job || process.env.DQ_JOB || (process.env.CLAUDE_JOB_DIR ? path.basename(process.env.CLAUDE_JOB_DIR) : '');
+  let name = flags.worker || process.env.DQ_WORKER || '';
+  if (!name && job && process.env.CLAUDE_JOB_DIR) {
+    try {
+      const st = JSON.parse(fs.readFileSync(path.join(os.homedir(), '.claude', 'jobs', job, 'state.json'), 'utf8'));
+      const n = (st.respawnFlags || []).indexOf('-n');
+      if (n >= 0) name = st.respawnFlags[n + 1];
+    } catch (_) { /* unknown */ }
+  }
+  return { name: name || 'unknown', job };
+}
+
+const abs = (p) => path.resolve(p);
+
+function printCheck(c, json) {
+  // Record when the worker first got the answer, for the page. Output is unchanged.
+  if (c.state === 'VERIFIED' && c.item) store.markPickedUp(c.item.id);
+  if (json) {
+    const { item, ...rest } = c;
+    console.log(JSON.stringify({ ...rest, title: item && item.title, target: item && item.target, link: item && item.link }, null, 2));
+  } else {
+    let line = c.state;
+    if (c.state === 'VERIFIED') line += ` choice=${c.choice} label=${JSON.stringify(c.choice_label)} key=${c.pinned ? 'pinned' : 'UNPINNED'}`;
+    if (c.reason) line += ' reason=' + JSON.stringify(c.reason);
+    if (c.merged_into) line += ' merged_into=' + c.merged_into;
+    console.log(line);
+    if (c.state === 'VERIFIED') {
+      if (c.notes) console.log('notes: ' + c.notes);
+      if (c.text !== undefined) console.log((c.text_edited ? 'text (edited by the human, use this exact text):\n' : 'text (as you wrote it):\n') + c.text);
+    }
+  }
+  return c.state === 'VERIFIED' ? 0 : c.state === 'OPEN' ? 2 : c.state === 'UNVERIFIED' ? 3 : 4;
+}
+
+async function main() {
+  const [cmd, ...argv] = process.argv.slice(2);
+  if (!cmd || cmd === 'help' || cmd === '--help' || cmd === '-h') { console.log(HELP); return 0; }
+  const { flags, rest } = parse(argv, cmd);
+
+  if (cmd === 'ask') {
+    let input;
+    if (flags.json) {
+      input = JSON.parse(fs.readFileSync(flags.json, 'utf8'));
+      input.worker = input.worker || whoAmI(flags);
+    } else {
+      input = {
+        worker: whoAmI(flags), area: flags.area, title: flags.title, question: flags.question,
+        options: flags.option || [], recommended: flags.recommend, risk: flags.risk, kind: flags.kind,
+        text: flags.text, target: flags.target, link: flags.link, cost: flags.cost, undo: flags.undo,
+        urgency: flags.urgency, due: flags.due, expires: flags.expires, key: flags.key,
+        goal: flags.goal, objective: flags.objective,
+        evidence: { text: flags.evidence, files: (flags.file || []).map(abs), links: flags.url || [], images: (flags.image || []).map(abs) },
+      };
+    }
+    const item = store.createItem(input);
+    console.log(item.id);
+    const mode = policy.modeFor(item);
+    if (mode === 'attach') console.error('Listed for the human, but ' + item.kind + ' is approved in your own session, not through the queue.');
+    if (mode === 'touchid') console.error('The human approves this with Touch ID in the Mac app. Act only when dq wait prints VERIFIED.');
+    return 0;
+  }
+
+  if (cmd === 'get') return printCheck(store.check(rest[0]), flags.json);
+
+  if (cmd === 'wait') {
+    const until = flags.timeout ? Date.now() + Number(flags.timeout) * 1000 : Infinity;
+    for (;;) {
+      const c = store.check(rest[0]);
+      if (c.state !== 'OPEN') return printCheck(c, flags.json);
+      if (Date.now() >= until) return printCheck(c, flags.json);
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+  }
+
+  if (cmd === 'done') { const c = store.check(rest[0]); if (c.state !== 'VERIFIED') return printCheck(c, flags.json); store.markUsed(c.item.id); console.log('USED ' + c.item.id); return 0; }
+  if (cmd === 'withdraw') { store.withdraw(rest[0], flags.reason); console.log('WITHDRAWN ' + rest[0]); return 0; }
+  if (cmd === 'rank') { store.setRank(rest[0], flags.urgency, flags.note); console.log('ranked ' + rest[0] + ' ' + flags.urgency); return 0; }
+  if (cmd === 'merge') { store.merge(rest[0], rest.slice(1)); console.log('merged into ' + rest[0]); return 0; }
+
+  if (cmd === 'list') {
+    const now = Date.now();
+    let items = store.listItems();
+    if (!flags.all) items = items.filter((i) => store.status(i, now) === 'open');
+    items = store.rankItems(items, now);
+    if (flags.json) { console.log(JSON.stringify(items.map((i) => ({ ...sign.pick(i, sign.ASK_FIELDS), status: store.status(i, now), rank: i.rank })), null, 2)); return 0; }
+    for (const i of items) {
+      console.log([i.id, store.status(i, now).padEnd(9), ((i.rank && i.rank.urgency) || i.urgency).padEnd(8), (i.risk + (i.kind ? ':' + i.kind : '')).padEnd(20), i.area.padEnd(20), i.worker.name.padEnd(20), i.title].join('  '));
+    }
+    if (!items.length) console.log('No open items.');
+    return 0;
+  }
+
+  if (cmd === 'blocked') {
+    const open = store.listItems().filter((i) => store.status(i) === 'open');
+    const list = await require('../lib/workers').blockedWithoutItem(open);
+    for (const w of list) console.log(w.job + '  ' + w.name);
+    if (!list.length) console.log('No blocked workers without a queue item.');
+    return 0;
+  }
+
+  if (cmd === 'stats') {
+    const weeks = store.weeklyStats();
+    if (!weeks.length) console.log('No answers yet.');
+    for (const w of weeks) console.log(`${w.week}  answers ${w.answers}  corrections ${w.corrections}`);
+    return 0;
+  }
+
+  if (cmd === 'progress') {
+    const progress = require('../lib/progress');
+    if (rest[0] === 'set') {
+      const src = rest[1];
+      if (!src) throw new Error('give a file, or - for stdin: dq progress set progress.json');
+      const data = progress.write(JSON.parse(fs.readFileSync(src === '-' ? 0 : src, 'utf8')));
+      console.log(`saved ${progress.file()}  day ${data.day.pct}%  ${data.goals.length} goals  ${data.objectives.length} objectives`);
+      return 0;
+    }
+    const now = Date.now();
+    const open = store.rankItems(store.listItems().filter((i) => store.status(i, now) === 'open'), now);
+    const v = progress.view(open, { now });
+    if (flags.json) { console.log(JSON.stringify(v, null, 2)); return 0; }
+    console.log(progress.text(v));
+    return v.state === 'ok' ? 0 : 4;
+  }
+
+  if (cmd === 'trust') {
+    const t = store.loadTrust();
+    const k = store.loadAppKey();
+    if (!t && !k) { console.log('No passkey enrolled. Open the page and press "Set up a passkey".'); return 4; }
+    if (t) {
+      console.log(`key ${sign.fingerprint(t)}  ${t.pinned ? 'pinned' : 'UNPINNED'}  ${t.file}`);
+      if (!t.pinned) console.log('Pinning is optional. To pin it, you run this in your own terminal:\n' + store.passkeyPinCommand(t));
+    }
+    if (k) {
+      console.log(`app key ${sign.fingerprint(k)}  ${k.pinned ? 'pinned' : 'UNPINNED (answers signed with it are refused)'}  ${k.file}`);
+      if (!k.pinned) console.log('Check this fingerprint matches the one the app shows. Then, to pin it, you run:\n' + store.appKeyPinCommand(k));
+    }
+    return 0;
+  }
+
+  if (cmd === 'where') {
+    console.log('data    ' + store.home());
+    console.log('pinned  ' + policy.PINNED_DIR());
+    return 0;
+  }
+
+  if (cmd === 'serve') { require('child_process').spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { stdio: 'inherit' }); return null; }
+
+  console.error('Unknown command: ' + cmd + '\n\n' + HELP);
+  return 1;
+}
+
+main().then((code) => { if (code !== null) process.exit(code); }).catch((e) => { console.error('dq: ' + e.message); process.exit(1); });

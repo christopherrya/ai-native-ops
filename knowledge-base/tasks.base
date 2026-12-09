@@ -1,0 +1,53 @@
+filters:
+  and:
+    - file.inFolder("tasks")
+    - file.name != "_template"
+properties:
+  status:
+    displayName: Status
+  rank:
+    displayName: Rank
+  due:
+    displayName: Due
+  agent:
+    displayName: Agent
+  approve_by:
+    displayName: Needs sign-off by
+  waiting_on:
+    displayName: Waiting on
+  project:
+    displayName: Project
+views:
+  - type: table
+    name: To do
+    filters:
+      or:
+        - status == "approved"
+        - status == "in-progress"
+        - status == "review"
+    order:
+      - file.name
+      - rank
+      - due
+      - agent
+      - status
+  - type: table
+    name: To approve
+    filters:
+      and:
+        - status == "proposed"
+    order:
+      - file.name
+      - approve_by
+      - due
+      - agent
+  - type: table
+    name: Waiting on others
+    filters:
+      and:
+        - status == "waiting"
+    order:
+      - file.name
+      - waiting_on
+      - nudge_on
+      - due

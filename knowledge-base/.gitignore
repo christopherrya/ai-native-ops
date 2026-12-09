@@ -1,0 +1,9 @@
+# Raw material stays on your computer
+sessions/raw/
+sessions/archive/
+transcripts/
+
+# Obsidian per-device state
+.obsidian/workspace*.json
+.obsidian/cache
+.DS_Store

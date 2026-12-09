@@ -1,0 +1,4 @@
+node_modules
+dist
+app/native/build
+.DS_Store

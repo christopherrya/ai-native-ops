@@ -1,0 +1,50 @@
+:root {
+  --background: #FFFFFF;
+  --foreground: #0A0014;
+  --muted: #F5F5F6;
+  --muted-foreground: #63606B;
+  --border: #E5E2E8;
+  --primary: #4F46E5;
+  --primary-foreground: #FFFFFF;
+  --destructive: #B42318;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #121114;
+    --foreground: #F4F3F6;
+    --muted: #222126;
+    --muted-foreground: #A09DA7;
+    --border: #2E2D33;
+    --primary: #8C8CF5;
+    --primary-foreground: #121114;
+    --destructive: #F97066;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font: 14px/20px -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 600px; margin: 0 auto; padding: 48px 16px; }
+.wordmark { display: block; margin: 0 0 24px; font-size: 13px; font-weight: 600; color: var(--muted-foreground); }
+h1 { font-size: 20px; line-height: 28px; font-weight: 600; margin: 0 0 4px; }
+.muted { color: var(--muted-foreground); margin: 0; }
+ul { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 8px; }
+li { border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 13px; }
+li strong { font-weight: 600; display: block; }
+li .sub { color: var(--muted-foreground); margin-top: 4px; }
+li pre { background: var(--muted); border-radius: 4px; padding: 8px; white-space: pre-wrap; font: 12px/18px ui-monospace, "SF Mono", Menlo, Consolas, monospace; margin: 8px 0 0; }
+#msg { margin: 16px 0 0; min-height: 20px; }
+#msg.err { color: var(--destructive); }
+.row { display: flex; gap: 8px; margin-top: 16px; }
+.btn {
+  display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--background); color: var(--foreground);
+  font: inherit; font-weight: 500; text-decoration: none; cursor: pointer;
+}
+.btn.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+.btn[hidden] { display: none; }
+.btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }

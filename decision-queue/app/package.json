@@ -1,0 +1,9 @@
+{
+  "name": "decision-queue-app",
+  "productName": "Decision Queue",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Optional Mac app for the decision queue at localhost:4747",
+  "main": "main.js",
+  "license": "MIT"
+}

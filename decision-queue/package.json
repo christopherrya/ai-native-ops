@@ -1,0 +1,49 @@
+{
+  "name": "decision-queue",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A local queue where coding agents ask a human for decisions and wait for passkey-signed answers",
+  "license": "MIT",
+  "bin": {
+    "dq": "bin/dq"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js && vitest run --config web/vite.config.ts",
+    "test:server": "node --test test/*.test.js",
+    "test:web": "vitest run --config web/vite.config.ts",
+    "typecheck": "tsc -p web/tsconfig.json",
+    "build": "vite build --config web/vite.config.ts",
+    "dev": "vite --config web/vite.config.ts",
+    "start": "node server.js",
+    "app": "electron app",
+    "app:build": "node app/build.js",
+    "app:install": "bash app/install.sh",
+    "signer": "node -e \"require('child_process').execFileSync('/usr/bin/xcrun',['swiftc','-O','-o','app/native/build/dq-signer','app/native/dq-signer.swift'],{stdio:'inherit'})\"",
+    "check:layout": "electron scripts/check-layout.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.4.4",
+    "@radix-ui/react-slot": "^1.5.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.12",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "electron": "^38.8.6",
+    "jsdom": "^25.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  }
+}

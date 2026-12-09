@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+/* Colors follow shadcn/ui variable names. Neutral grays and one accent
+   (--primary). Dark values follow the system appearance setting. */
+:root {
+  --background: #FFFFFF;
+  --foreground: #0A0014;
+  --card: #FFFFFF;
+  --card-foreground: #0A0014;
+  --muted: #F5F5F6;
+  --muted-foreground: #63606B;
+  --accent: #F5F5F6;
+  --accent-foreground: #0A0014;
+  --border: #E5E2E8;
+  --input: #E5E2E8;
+  --primary: #4F46E5;
+  --primary-foreground: #FFFFFF;
+  --primary-soft: #EEEEFD;
+  --destructive: #B42318;
+  --warning: #93370D;
+  --ring: #4F46E5;
+  --radius: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #121114;
+    --foreground: #F4F3F6;
+    --card: #19181C;
+    --card-foreground: #F4F3F6;
+    --muted: #222126;
+    --muted-foreground: #A09DA7;
+    --accent: #26252A;
+    --accent-foreground: #F4F3F6;
+    --border: #2E2D33;
+    --input: #3A3940;
+    --primary: #8C8CF5;
+    --primary-foreground: #121114;
+    --primary-soft: #23233A;
+    --destructive: #F97066;
+    --warning: #FDB022;
+    --ring: #8C8CF5;
+  }
+}
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+}
+
+html { color-scheme: light dark; }
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+  /* Long paths, links and ids wrap instead of pushing the page sideways. */
+  overflow-wrap: anywhere;
+}
+* { border-color: var(--border); }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* In the Mac app the window has no title bar; the header is the drag area. */
+.app-drag { -webkit-app-region: drag; }
+.app-drag button, .app-drag a, .app-drag input { -webkit-app-region: no-drag; }
+
+/* A progress cell that is new since the last look fills in, left to right. */
+@keyframes dq-cell-fill {
+  0% { transform: scaleX(0); opacity: 0.2; }
+  60% { transform: scaleX(1); opacity: 1; }
+  80% { filter: brightness(1.35); }
+  100% { transform: scaleX(1); filter: none; }
+}
+.dq-cell-fill { transform-origin: left center; animation: dq-cell-fill 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* At 100% the whole day bar brightens once, left to right. */
+@keyframes dq-sweep {
+  0%, 100% { filter: none; }
+  50% { filter: brightness(1.6); }
+}
+.dq-done > i { animation: dq-sweep 900ms ease-in-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Sample view only: the page color in the middle, the accent hue at the
+   edges. The one gradient in the app; test/page.test.js allows this rule. */
+.sample-wash { background: radial-gradient(125% 125% at 50% 10%, var(--background) 40%, #6366f1 100%); }

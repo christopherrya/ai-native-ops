@@ -1,0 +1,9 @@
+:root { --bg: #FFFFFF; --fg: #0A0014; --muted: #63606B; --border: #E5E2E8; --primary: #4F46E5; --on-primary: #FFFFFF; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #121114; --fg: #F4F3F6; --muted: #A09DA7; --border: #2E2D33; --primary: #8C8CF5; --on-primary: #121114; }
+}
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/20px -apple-system, BlinkMacSystemFont, system-ui, sans-serif; -webkit-app-region: drag; }
+main { max-width: 480px; margin: 120px auto 0; padding: 0 16px; }
+h1 { font-size: 20px; line-height: 28px; font-weight: 600; margin: 0 0 8px; }
+p { color: var(--muted); margin: 0 0 16px; }
+button { -webkit-app-region: no-drag; height: 36px; padding: 0 16px; border-radius: 6px; border: 0; background: var(--primary); color: var(--on-primary); font: inherit; font-weight: 500; cursor: pointer; }
