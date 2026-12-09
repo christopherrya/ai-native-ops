@@ -6,6 +6,8 @@ Decision Queue is one local page where you answer the questions your coding agen
 
 It runs on your computer: a Node server on `127.0.0.1`, a `dq` command, and plain JSON files. It works with any agent that can run a shell command (Claude Code, Codex, Cursor and others) on macOS, Linux and Windows with Node 20 or later. Nothing leaves your machine.
 
+![The decision queue page with four open questions and the day's progress](../docs/images/dq-queue.png)
+
 New here? Read [`docs/walkthrough.md`](docs/walkthrough.md) for a first run from install to your first signed answer.
 
 ## Quick start

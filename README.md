@@ -9,6 +9,8 @@ Two tools for working with AI agents every day, from the talk "Coding Is Solved.
 
 Both work with Claude Code, Codex, Cursor, Claude Cowork and ChatGPT. Nothing here needs an account, a server or a paid service. It all runs on your computer.
 
+![How a meeting becomes finished work: capture, propose, approve, split, work, review, then the agents learn](docs/images/kb-flow.png)
+
 ## What's inside
 
 | Folder | What it is |
@@ -38,21 +40,15 @@ Using something other than a coding agent? [`docs/setup-by-tool.md`](docs/setup-
 - [The knowledge base, from first setup to a full day](docs/walkthrough-knowledge-base.md)
 - [The decision queue, from install to your first signed answer](decision-queue/docs/walkthrough.md)
 
-## How the pieces fit
+## The decision queue
 
-```mermaid
-flowchart LR
-  M[Meeting transcript] --> MN[meeting-notes routine]
-  MN --> T[tasks/ proposed]
-  T -->|you approve| P[planner]
-  P --> A[agents do the parts]
-  A -->|need a decision| Q[decision queue]
-  Q -->|signed answer| A
-  A --> D[deliverables/ for review]
-  A --> S[session notes]
-  S --> L[learner] --> MEM[memory/]
-  MEM --> A
-```
+Every question from every agent on one page, ranked by what it holds up. Press `a` to take an agent's recommendation, or pick an option and add a note, then sign the batch once.
+
+![The decision queue page with four open questions from different agents and progress bars for the day](docs/images/dq-queue.png)
+
+The agent asks from its terminal and keeps working. It acts only when the answer comes back `VERIFIED`.
+
+![An agent runs dq ask and dq wait, and gets back a VERIFIED answer](docs/images/dq-terminal.png)
 
 ## License
 
